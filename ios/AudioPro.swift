@@ -336,7 +336,31 @@ class AudioPro: RCTEventEmitter {
 		do {
 			let contentType = options["contentType"] as? String ?? "MUSIC"
 			let mode: AVAudioSession.Mode = (contentType == "SPEECH") ? .spokenAudio : .default
-			try AVAudioSession.sharedInstance().setCategory(.playback, mode: mode)
+
+			// Read iOS audio session category options
+			let mixWithOthers = options["mixWithOthers"] as? Bool ?? false
+			let duckOthers = options["duckOthers"] as? Bool ?? false
+
+			// Build category options set
+			var categoryOptions: AVAudioSession.CategoryOptions = []
+			if mixWithOthers {
+				categoryOptions.insert(.mixWithOthers)
+			}
+			if duckOthers {
+				categoryOptions.insert(.duckOthers)
+			}
+
+			// Apply audio session category with or without options
+			if categoryOptions.isEmpty {
+				try AVAudioSession.sharedInstance().setCategory(.playback, mode: mode)
+			} else {
+				try AVAudioSession.sharedInstance().setCategory(.playback, mode: mode, options: categoryOptions)
+			}
+
+			if settingDebug {
+				log("Audio session configured - mode: \(mode.rawValue), mixWithOthers: \(mixWithOthers), duckOthers: \(duckOthers)")
+			}
+
 			try AVAudioSession.sharedInstance().setActive(true)
 
 			// Set up audio session interruption observer

@@ -82,6 +82,13 @@ export const AudioPro = {
 			);
 			config = { ...config, showSkipControls: false };
 		}
+		if (config.mixWithOthers === false && config.duckOthers === true) {
+			// duckOthers implicitly enables mixWithOthers at the iOS level
+			console.warn(
+				'[react-native-audio-pro]: duckOthers requires mixWithOthers to work. mixWithOthers will be enabled automatically.',
+			);
+			config = { ...config, mixWithOthers: true };
+		}
 		if (config.skipInterval) {
 			// Warn if deprecated skipInterval configuration was used
 			console.warn(

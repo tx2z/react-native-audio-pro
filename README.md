@@ -274,6 +274,70 @@ AudioPro.configure({
 Due to platform constraints, iOS only supports showing either Next/Prev or Skip controls, not both.
 Android supports both options but will prioritize Next/Prev if both are enabled.
 
+### 🔊 iOS Audio Session Options
+
+React Native Audio Pro provides configuration options for iOS audio session category options, allowing you to control how your audio interacts with other apps' audio.
+
+#### mixWithOthers
+
+**Type:** `boolean` (optional)
+**Default:** `false`
+**Platform:** iOS only
+
+Allows audio from your app to mix with audio from other apps. When enabled, both your audio and other apps' audio play at full volume simultaneously.
+
+**When to use:**
+- Background audio triggered by location events or geofence triggers
+- Audio playback needs to start while the app is backgrounded
+- Audio should play alongside other apps (podcasts, music, navigation)
+
+**Important:** This option is **required** for iOS to activate the audio session from background state (e.g., when a geofence event triggers audio playback while another app is playing audio).
+
+**Example:**
+
+```typescript
+AudioPro.configure({
+	contentType: AudioProContentType.SPEECH,
+	mixWithOthers: true // Enable background audio activation
+});
+```
+
+#### duckOthers
+
+**Type:** `boolean` (optional)
+**Default:** `false`
+**Platform:** iOS only
+
+Lowers the volume of other apps' audio (to ~30-50%) while your audio plays at full volume. This provides a better user experience for spoken content that needs to be clearly heard.
+
+**Note:** When `duckOthers` is enabled, it automatically enables `mixWithOthers` as well. You don't need to set both.
+
+**When to use:**
+- Tour guides or navigation apps (spoken directions)
+- Podcasts or audiobooks
+- Any spoken content that should be clearly audible over background music
+
+**Example:**
+
+```typescript
+AudioPro.configure({
+	contentType: AudioProContentType.SPEECH,
+	duckOthers: true // Lowers other apps' volume + enables background activation
+});
+```
+
+**Comparison:**
+
+| Scenario | User's Music Volume | Your Audio Volume | Which Option? |
+|----------|-------------------|------------------|---------------|
+| Equal mixing | 100% | 100% | `mixWithOthers: true` |
+| Ducking (recommended for speech) | 30-50% | 100% | `duckOthers: true` |
+| Default (stops other audio) | 0% | 100% | Neither (default behavior) |
+
+**References:**
+- [Apple Documentation: AVAudioSession.CategoryOptions](https://developer.apple.com/documentation/avfaudio/avaudiosession/categoryoptions)
+- [Apple Documentation: Configuring Audio Session](https://developer.apple.com/documentation/avfaudio/avaudiosession)
+
 ### 🎵 Ambient Audio Methods (Stateless Fire-and-Forget)
 
 > 🧠 Ambient playback is designed to be stateless, simple, and minimal for background sounds, ambient loops, or lightweight audio tasks.
